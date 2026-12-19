@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Tag: guess what weird real things cost</title>
+<meta name="description" content="A daily guessing game about what weird real things cost, plus a party mode for friends. Every price is real.">
+<meta property="og:title" content="Price Tag">
+<meta property="og:description" content="Guess what weird real things cost. Every price is real.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#e8452c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121213);--ink:light-dark(#121212,#f2f2f2);--sub:light-dark(#3f3f46,#c9c9cf);--line:light-dark(#d4d4d8,#3a3a3c);
+--card:light-dark(#f6f6f7,#1c1c1e);--acc:light-dark(#e8452c,#ff6b4f);--good:light-dark(#4f9a4a,#5fb35a);--mid:light-dark(#c9a227,#d4b33a);--bad:light-dark(#a1a1aa,#5a5a60)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-weight:800;line-height:1.1;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--bg);border-radius:999px;padding:10px 22px;min-height:48px;font-weight:700;font-size:17px}
+button.go{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button:disabled{opacity:.4;cursor:not-allowed}
+input[type=text]{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);font-size:18px;min-height:48px;width:100%}
+input[type=text]:focus{border-color:var(--ink);outline:none}
+header.top{border-bottom:1px solid var(--line)}
+.mast{max-width:1000px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;min-height:0;border-radius:0}
+.logo h1{font-size:24px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px}
+#hdr{font-weight:700;color:var(--sub);font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:10px 18px 70px}
+.col{max-width:560px;margin:0 auto}
+.sub{color:var(--sub)}
+.note{font-size:15px;color:var(--sub)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center}
+/* home */
+.home{max-width:560px;margin:0 auto;text-align:center;padding-top:44px}
+.home h2{font-size:clamp(40px,7vw,54px)}
+.home p.lead{font-size:20px;margin:12px 0 30px;color:var(--sub)}
+.modes{display:grid;gap:14px}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-align:left;border-radius:18px;padding:20px 22px;border:2px solid var(--line);background:var(--bg);font-weight:400}
+.mode:hover{border-color:var(--ink)}
+.mode h3{font-size:24px}
+.mode .d{grid-column:1;color:var(--sub);font-size:16px}
+.mode .arrow{grid-row:1/3;grid-column:2;font-size:26px;font-weight:800}
+.how{margin-top:40px;text-align:left}
+.how h2{font-size:22px;margin-bottom:12px}
+.how ol{margin:0;padding-left:1.3em;display:grid;gap:10px;font-size:17px}
+details.receipts{margin-top:34px;text-align:left;border-top:1px solid var(--line);padding-top:8px}
+details.receipts summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.srcs{font-size:15px}
+.srcs div{padding:6px 0;border-bottom:1px solid var(--line)}
+/* daily */
+.prog{display:flex;justify-content:center;gap:6px;margin:22px 0 18px}
+.prog i{width:44px;height:8px;border-radius:4px;background:var(--line)}
+.prog i.on{background:var(--ink)}
+.prog i.g{background:var(--good)}.prog i.y{background:var(--mid)}.prog i.b{background:var(--bad)}
+.itemcard{background:var(--tile);box-shadow:0 6px 0 var(--deep);border-radius:22px;padding:26px 24px;text-align:center}
+.hue{--tile:light-dark(oklch(.91 .08 var(--h)),oklch(.36 .07 var(--h)));--deep:light-dark(oklch(.78 .13 var(--h)),oklch(.5 .11 var(--h)))}
+.kind{display:inline-block;background:var(--bg);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700}
+.sw{width:14px;height:44px;border-radius:6px;background:var(--deep)}
+.dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.dots i{width:10px;height:10px;border-radius:3px;background:var(--deep)}
+
+.itemcard h3{font-size:clamp(28px,5vw,34px);margin:12px 0 8px}
+.itemcard .desc{font-size:19px;margin:0}
+.itemcard .when{display:inline-block;margin-top:12px;background:var(--bg);border-radius:999px;padding:4px 14px;font-size:15px;font-weight:700}
+.guess{margin-top:22px;display:grid;gap:14px;text-align:center}
+.bignum{font-size:clamp(46px,9vw,60px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:34px}
+.scale{display:flex;justify-content:space-between;font-size:14px;color:var(--sub);font-weight:500}
+.result{margin-top:22px;display:grid;gap:14px;text-align:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair div{border:2px solid var(--line);border-radius:16px;padding:12px}
+.pair .real{border-color:var(--acc)}
+.pair .real .bignum{color:var(--acc)}
+.pair .bignum{font-size:clamp(28px,6vw,38px)}
+.boxes{display:flex;gap:6px;justify-content:center}
+.boxes i{width:30px;height:30px;border-radius:6px;background:var(--line)}
+.boxes i.on{background:var(--good)}
+.verdict{font-size:20px;font-weight:700}
+.fact{font-size:17px;color:var(--sub);margin:0}
+/* results */
+.res{max-width:560px;margin:26px auto 0;text-align:center}
+.res h2{font-size:38px}
+.score{font-size:64px;font-weight:800;line-height:1;margin:10px 0}
+.rlist{text-align:left;margin-top:22px;border-top:1px solid var(--line)}
+.rline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rline .dot{width:16px;height:16px;border-radius:4px}
+.rline small{grid-column:2/-1;color:var(--sub);font-size:15px}
+.share{white-space:pre;font:17px/1.5 ui-monospace,Menlo,monospace;background:var(--card);border-radius:14px;padding:14px;margin-top:20px;text-align:left;overflow-x:auto}
+/* party */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:22px 0 16px}
+.budget{font-size:clamp(30px,5vw,44px);font-weight:800;line-height:1}
+.timer{font-size:30px;font-weight:800;min-width:2.6em;text-align:center;padding:6px 12px;border-radius:14px;background:var(--card);font-variant-numeric:tabular-nums}
+.timer.low{color:#fff;background:var(--acc)}
+.tip{background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 18px;margin-bottom:18px;font-size:18px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.prod{position:relative;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:16px;border:0;border-radius:18px;font-weight:400;min-height:190px;background:var(--tile);box-shadow:0 5px 0 var(--deep)}
+.prod:hover:not(:disabled){border-color:var(--sub)}
+.prod h4{font-size:19px}
+.prod p{margin:0;font-size:16px;line-height:1.4;color:var(--ink);opacity:.85}
+.prod .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px;padding-top:8px}
+.prod .gl{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;width:100%}
+.prod .gl input{min-height:40px;padding:6px 10px;font-size:17px}
+.addbtn{min-height:40px;padding:6px 16px;font-size:15px;width:100%}
+.howto{margin:10px 0 0;padding-left:1.3em;display:grid;gap:8px;font-size:17px}
+.prod .pr{font-weight:800;font-size:18px;color:var(--sub)}
+.prod.in{outline:4px solid var(--ink);outline-offset:2px}
+.check{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:16px}
+.who{display:flex;gap:4px;flex-wrap:wrap}
+.who span{font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--bg)}
+.cartbar{position:sticky;bottom:0;margin-top:18px;background:var(--bg);border-top:1px solid var(--line);padding:14px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lanes{display:grid;gap:12px;background:var(--card);border-radius:18px;padding:18px}
+.lane{display:grid;grid-template-columns:7em minmax(0,1fr) 9.5em;gap:12px;align-items:center;font-weight:700}
+.track{position:relative;height:28px;border-radius:8px;background:var(--line);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:8px;transition:width .6s cubic-bezier(.3,1.4,.6,1)}
+.fill.bust{background:var(--acc)}
+.budgetline{position:absolute;top:0;bottom:0;width:3px;background:var(--acc)}
+.bust{color:var(--acc);font-weight:800}
+.revlist{display:grid;gap:8px;margin-top:18px}
+.rev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:2px solid var(--line);border-radius:14px}
+.rev h4{font-size:17px}
+.rev .hp{font-weight:800;font-size:20px;color:var(--sub)}
+.rev .hp.r{color:var(--ink)}
+.rev .hp.new{animation:pop .35s ease-out;color:var(--acc)}
+@keyframes pop{0%{transform:scale(1.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.stand{display:grid;gap:8px}
+.st{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-radius:14px;background:var(--card)}
+.st .n{font-weight:800;font-size:20px}
+.st.win{background:var(--ink);color:var(--bg)}
+.st.win .note{color:inherit;opacity:.8}
+.code{font-size:clamp(60px,12vw,96px);font-weight:800;letter-spacing:.08em;line-height:1}
+.players{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.players span{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:700}
+.names{display:grid;gap:8px;max-width:420px}
+.pass{min-height:55vh;display:grid;place-items:center;text-align:center}
+.pass h2{font-size:clamp(36px,6vw,52px);margin:10px 0}
+.panel{border:2px solid var(--line);border-radius:20px;padding:24px}
+.panel h2{font-size:28px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:9}
+
+/* signature: the price tag */
+.ptag{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:10px 26px 10px 46px;background:var(--ink);color:var(--bg);clip-path:polygon(24px 0,100% 0,100% 100%,24px 100%,0 50%);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;transform-origin:22px 50%}
+.ptag:before{content:"";position:absolute;left:16px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg)}
+.ptag.acc{background:var(--acc);color:#fff}
+.ptag.ghost{background:var(--line);color:var(--sub)}
+.ptag.sm{font-size:16px;padding:4px 12px 4px 28px;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);transform-origin:12px 50%}
+.ptag.sm:before{left:9px;width:8px;height:8px;margin-top:-4px}
+.ptag.big{font-size:clamp(40px,8vw,56px);line-height:1;padding:16px 34px 16px 64px;clip-path:polygon(34px 0,100% 0,100% 100%,34px 100%,0 50%);transform-origin:30px 50%}
+.ptag.big:before{left:22px;width:16px;height:16px;margin-top:-8px}
+.ptag.mid{font-size:clamp(26px,5vw,34px);line-height:1;padding:12px 24px 12px 50px;clip-path:polygon(26px 0,100% 0,100% 100%,26px 100%,0 50%)}
+.ptag.mid:before{left:17px;width:12px;height:12px;margin-top:-6px}
+.swing{animation:swing .9s ease-out}
+@keyframes swing{0%{transform:rotate(-28deg)}45%{transform:rotate(12deg)}70%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+.mark{width:40px;height:28px;border-radius:0;background:var(--acc);clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%);position:relative;display:block;transform:rotate(-12deg)}
+.mark:before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--bg)}
+.homemark{display:flex;justify-content:center;margin:0 auto 22px}
+.prog i{width:40px;height:16px;border-radius:0;clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%)}
+.tagpair{display:flex;justify-content:center;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.tagpair .lab{font-size:15px;color:var(--sub);font-weight:700;margin-bottom:6px}
+@media(max-width:700px){.lane{grid-template-columns:6em minmax(0,1fr)}.lane .tot{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="mast">
+  <button class="logo" id="home" aria-label="Price Tag home"><span class="mark" aria-hidden="true"></span><h1>Price Tag</h1></button>
+  <span id="hdr"></span></div>
+</header>
+<main class="wrap" id="app"><p>Loading the store…</p></main>
+<script src="config.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-database-compat.js"></script>
+<script>
+{
+/* ---------- data: every price checked 2026-12-19, sources in each item ---------- */
+const DAILY=[
+ {title:"Toilet day",items:[
+  {a:"🍉",n:"A black watermelon",d:"One Densuke watermelon, grown only on a small island off Hokkaido. First of the season, sold at auction.",w:"Japan, 2008",p:6100,f:"About the price of a used car. For one melon.",s:"NBC News",u:"https://www.nbcnews.com/id/wbna24997464"},
+  {a:"🌮",n:"A wedding at Taco Bell",d:"The wedding package at the Taco Bell Cantina on the Las Vegas Strip: ceremony, hot sauce bouquet, Cinnabon cake, tacos.",w:"Las Vegas, 2017",p:600,f:"Cheaper than most wedding dresses.",s:"WTOP",u:"https://wtop.com/business-finance/2017/02/get-married-taco-bell-600/"},
+  {a:"🚽",n:"One toilet seat",d:"A toilet seat cover for a Navy patrol plane, as billed to the Pentagon.",w:"USA, 1980s",p:640,f:"It became a national symbol of government waste.",s:"The Nation",u:"https://www.thenation.com/article/archive/only-the-pentagon-could-spend-640-on-a-toilet-seat/tnamp/"},
+  {a:"🍨",n:"A chocolate sundae",d:"The Frrrozen Haute Chocolate at Serendipity 3: edible 23-karat gold, a gold spoon, and a diamond bracelet at the bottom.",w:"New York, 2007",p:25000,f:"Guinness listed it as the world's most expensive dessert.",s:"Guinness World Records",u:"https://www.guinnessworldrecords.com/world-records/most-expensive-dessert"},
+  {a:"🚀",n:"A toilet, for space",d:"NASA's new titanium toilet, built for the International Space Station.",w:"Space, 2020",p:23000000,f:"Yes, two toilets today. This one costs about 36,000 Pentagon seats.",s:"Smithsonian",u:"https://www.smithsonianmag.com/science-nature/nasa-just-sent-new-23-million-space-toilet-international-space-station-180976037/"}]},
+ {title:"Collector's day",items:[
+  {a:"🌭",n:"A Costco hot dog and soda",d:"The food court combo at every US Costco.",w:"USA, since the 1980s",p:1.5,f:"The price has not moved in about 40 years.",s:"Wikipedia: Costco",u:"https://en.wikipedia.org/wiki/Costco"},
+  {a:"📣",n:"A whistle",d:"Tesla's Cyberwhistle: a stainless steel whistle shaped like a Cybertruck.",w:"Online, 2021",p:50,f:"It sold out in a few hours.",s:"Engadget",u:"https://www.engadget.com/tesla-made-a-cyberwhistle-and-its-already-sold-out-101040559.html"},
+  {a:"🍈",n:"Two melons",d:"A pair of Yubari King melons at the first auction of the season in Sapporo.",w:"Japan, 2019",p:45500,f:"That is $22,750 per melon.",s:"Japan Times",u:"https://japantimes.co.jp/news/2019/05/24/business/pair-hokkaido-melons-fetch-record-45500-seasons-first-auction"},
+  {a:"🎮",n:"A video game",d:"A factory-sealed copy of Super Mario 64 from 1996, graded almost perfect.",w:"Heritage Auctions, 2021",p:1560000,f:"For a moment it was the most ever paid for one video game.",s:"Wikipedia: Super Mario 64",u:"https://en.wikipedia.org/wiki/Super_Mario_64"},
+  {a:"⚾",n:"A baseball card",d:"A T206 Honus Wagner card from around 1910, one of the rarest cards ever printed.",w:"Auction, 2022",p:7250000,f:"A piece of cardboard the size of a playing card.",s:"Wikipedia: T206 Honus Wagner",u:"https://en.wikipedia.org/wiki/T206_Honus_Wagner"}]}
+,
+ {title:"Pop culture day",items:[
+  {a:"",n:"A rock",d:"The original Pet Rock: a smooth stone in a cardboard box with breathing holes and a care manual.",w:"USA, 1975",p:3.95,f:"It made its creator a millionaire in about six months.",s:"Time",u:"https://content.time.com/time/specials/packages/article/0,28804,1947621_1947626_1947687,00.html"},
+  {a:"",n:"Fried chicken shoes",d:"KFC x Crocs Bucket Clogs, with charms that smell like fried chicken.",w:"2020",p:59.99,f:"Yes, the charms really smell like chicken.",s:"Highsnobiety",u:"https://highsnobiety.com/p/kfc-crocs-clog-release-date-price"},
+  {a:"",n:"An old iPhone",d:"A first-generation iPhone from 2007, never opened, still sealed in its box.",w:"Auction, 2023",p:190372.8,f:"That is hundreds of times what it cost in the store.",s:"Fortune",u:"https://fortune.com/2023/07/19/first-generation-apple-iphone-sells-auction-record-price-over-190000/"},
+  {a:"",n:"A piece of wood",d:"The floating door panel from Titanic that saved Rose (and not Jack).",w:"Heritage Auctions, 2024",p:718750,f:"Fans still argue there was room for two.",s:"NPR",u:"https://npr.org/2024/03/28/1241378280/titanic-door-panel-auction-planet-hollywood-props"},
+  {a:"",n:"A handbag",d:"Jane Birkin's own Hermès Birkin, the very first one, made for her in 1985.",w:"Sotheby's Paris, 2025",p:10100000,f:"The most expensive handbag ever sold at auction.",s:"Sotheby's",u:"https://www.sothebys.com/en/articles/world-record-hermes-birkin-sale"}]}
+];
+const SHELVES=[
+ {name:"Gadgets",budget:2000,items:[
+  {a:"🧽",n:"A cloth",d:"Apple's Polishing Cloth. For wiping screens.",w:"2021",p:19,s:"Bloomberg",u:"https://www.bloomberg.com/news/articles/2021-10-19/apple-s-19-screen-cleaning-cloth-sets-high-bar-for-brand-extras"},
+  {a:"🎧",n:"AirPods Pro 3",d:"Apple's noise-cancelling earbuds.",w:"Launch price, 2025",p:249,s:"Wikipedia: AirPods Pro",u:"https://en.wikipedia.org/wiki/AirPods_Pro"},
+  {a:"🕹️",n:"Nintendo Switch 2",d:"The console, no games.",w:"Launch price, 2025",p:449.99,s:"Wikipedia: Nintendo Switch 2",u:"https://en.wikipedia.org/wiki/Nintendo_Switch_2"},
+  {a:"🔥",n:"Not-a-Flamethrower",d:"The Boring Company's novelty flamethrower. Sold 20,000.",w:"2018",p:500,s:"TechCrunch",u:"https://techcrunch.com/2018/01/31/elon-musk-sold-all-20k-boring-flamethrowers-bringing-in-10m"},
+  {a:"🛞",n:"Four wheels",d:"Apple's Mac Pro Wheels Kit. Computer not included.",w:"2020",p:699,s:"MacRumors",u:"https://www.macrumors.com/2020/04/15/apple-mac-pro-wheel-kit/"},
+  {a:"🎮",n:"PS5 Pro",d:"Sony's top console.",w:"Launch price, 2024",p:699.99,s:"Wikipedia: PlayStation 5",u:"https://en.wikipedia.org/wiki/PlayStation_5"},
+  {a:"🛸",n:"LEGO Millennium Falcon",d:"The 7,541-piece Ultimate Collector Series set.",w:"LEGO.com",p:849.99,s:"LEGO.com",u:"https://www.lego.com/en-us/product/ultimate-millennium-falcon-75192"},
+  {a:"🥽",n:"Apple Vision Pro",d:"Apple's headset.",w:"Launch price, 2024",p:3499,s:"Wikipedia: Apple Vision Pro",u:"https://en.wikipedia.org/wiki/Apple_Vision_Pro"}]},
+ {name:"Hype",budget:5000,items:[
+  {a:"💩",n:"A box of poop",d:"Cards Against Humanity's Black Friday stunt: real bull poop in a box. 30,000 sold.",w:"2014",p:6,s:"CBS News",u:"https://www.cbsnews.com/detroit/news/30000-buy-boxed-bull-poop-in-black-friday-prank"},
+  {a:"🧱",n:"A brick",d:"A red clay brick with the Supreme logo on it.",w:"2016",p:30,s:"Dazed",u:"https://www.dazeddigital.com/fashion/article/33209/1/trying-to-understand-the-supreme-brick"},
+  {a:"📎",n:"A paper clip",d:"Prada's sterling silver money clip shaped like a paper clip.",w:"2017",p:185,s:"Fox News",u:"https://www.foxnews.com/lifestyle/this-prada-paperclip-costs-185-at-barneys-new-york"},
+  {a:"🖥️",n:"A monitor stand",d:"Apple's Pro Stand. The monitor is sold separately.",w:"2019",p:999,s:"Wikipedia: Pro Display XDR",u:"https://en.wikipedia.org/wiki/Pro_Display_XDR"},
+  {a:"👖",n:"Dirty jeans",d:"Gucci jeans with fake grass stains on the knees.",w:"2020",p:1200,s:"Fox Business",u:"https://www.foxbusiness.com/retail/gucci-grass-stained-jeans-overalls"},
+  {a:"🗑️",n:"A trash bag",d:"Balenciaga's leather Trash Pouch.",w:"2022",p:1790,s:"Apartment Therapy",u:"https://www.apartmenttherapy.com/balenciaga-trash-bag-37118268"},
+  {a:"🥔",n:"A bag of chips",d:"The Balenciaga x Lay's clutch. No chips inside.",w:"2022",p:1800,s:"Fortune",u:"https://fortune.com/2022/10/17/balenciaga-lays-clutch-purse-handbag-1800-dollars/"},
+  {a:"✈️",n:"A toy plane purse",d:"Louis Vuitton's airplane-shaped bag.",w:"2021",p:39000,s:"Fox Business",u:"https://www.foxbusiness.com/lifestyle/louis-vuitton-releases-39k-airplane-themed-purse-prompting-online-ridicule"}]},
+ {name:"Auction records",budget:50000000,items:[
+  {a:"🐦",n:"The Twitter bird",d:"The giant bird logo statue from Twitter's old headquarters.",w:"2023",p:100000,s:"Semafor",u:"https://semafor.com/article/01/18/2023/twitter-logo-statue-sells-for-100k-in-auction"},
+  {a:"🎩",n:"Napoleon's hat",d:"One of Napoleon's black bicorne hats.",w:"Paris, 2023",p:2100000,s:"Al Jazeera",u:"https://www.aljazeera.com/news/2023/11/19/napoleon-hat-fetches-record-2-1m-at-paris-auction"},
+  {a:"🐟",n:"One tuna",d:"A 612-pound bluefin tuna at Tokyo's first fish auction of the year.",w:"Tokyo, 2019",p:3100000,s:"CNBC",u:"https://www.cnbc.com/2019/01/05/tuna-sells-for-record-3-million-in-auction-at-tokyos-new-fish-market.html"},
+  {a:"🍌",n:"A banana taped to a wall",d:"Maurizio Cattelan's artwork Comedian.",w:"Sotheby's, 2024",p:6200000,s:"NPR",u:"https://www.npr.org/2024/11/21/nx-s1-5199568/a-duct-taped-banana-sells-for-6-2-million-at-an-art-auction"},
+  {a:"🚽",n:"A solid gold toilet",d:"Cattelan's 18-karat gold toilet, America. It works.",w:"Sotheby's, 2025",p:12100000,s:"Good Morning America",u:"https://www.goodmorningamerica.com/amp/news/story/solid-gold-toilet-named-america-sells-auction-12m-127669474"},
+  {a:"🥩",n:"Lunch with Warren Buffett",d:"His final charity lunch auction.",w:"2022",p:19000100,s:"Fortune",u:"https://fortune.com/2022/06/18/buffetts-last-lunch-auction-draws-record-19-million-bid/"},
+  {a:"👠",n:"Dorothy's ruby slippers",d:"Worn by Judy Garland in The Wizard of Oz. Once stolen.",w:"2024",p:32500000,s:"NBC News",u:"https://www.nbcnews.com/news/us-news/ruby-slippers-worn-judy-garland-wizard-oz-sell-325-million-auction-rcna183339"},
+  {a:"🦕",n:"A stegosaurus",d:"Apex, a nearly complete stegosaurus skeleton.",w:"Sotheby's, 2024",p:44600000,s:"NPR",u:"https://www.npr.org/2024/07/17/nx-s1-5043576/apex-the-stegosaurus-sells-on-auction-for-record-44-6-million"}]}
+];
+const CAT={Food:45,Tech:250,Gaming:290,Toys:95,Novelty:150,Fashion:350,Luxury:20,Art:315,History:75,Space:205,Event:5,Collectible:120,Memorabilia:175,Fossil:110};
+const KIND={"A black watermelon":"Food","A wedding at Taco Bell":"Event","One toilet seat":"Novelty","A chocolate sundae":"Food","A toilet, for space":"Space","A Costco hot dog and soda":"Food","A whistle":"Novelty","Two melons":"Food","A video game":"Collectible","A baseball card":"Collectible","A cloth":"Tech","AirPods Pro 3":"Tech","Nintendo Switch 2":"Gaming","Not-a-Flamethrower":"Novelty","Four wheels":"Tech","PS5 Pro":"Gaming","LEGO Millennium Falcon":"Toys","Apple Vision Pro":"Tech","A box of poop":"Novelty","A brick":"Novelty","A paper clip":"Fashion","A monitor stand":"Tech","Dirty jeans":"Fashion","A trash bag":"Luxury","A bag of chips":"Luxury","A toy plane purse":"Luxury","The Twitter bird":"Memorabilia","Napoleon's hat":"History","One tuna":"Food","A banana taped to a wall":"Art","A solid gold toilet":"Art","Lunch with Warren Buffett":"Event","Dorothy's ruby slippers":"Memorabilia","A stegosaurus":"Fossil","A rock":"Novelty","Fried chicken shoes":"Fashion","An old iPhone":"Tech","A piece of wood":"Memorabilia","A handbag":"Luxury"};
+[...DAILY.flatMap(d=>d.items),...SHELVES.flatMap(x=>x.items)].forEach(it=>{it.k=KIND[it.n]||"Novelty"});
+const hue=it=>`style="--h:${CAT[it.k]}"`;
+const SHOP_SECS=60, REV_MS=1500;
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const app=$("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>{if(v>=1e6){let m=v/1e6;return "$"+(m>=100?Math.round(m):m.toFixed(m%1===0?0:(Math.round(m*10)===m*10?1:2)))+"M"}
+ if(v%1)return "$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});return "$"+Math.round(v).toLocaleString("en-US")};
+const nice=v=>{if(v<10)return Math.round(v*2)/2||0.5;const d=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/d)*d};
+const parseMoney=t=>{t=String(t).toLowerCase().replace(/[$,\s]/g,"");const m=t.match(/^(\d*\.?\d+)([kmb]?)$/);if(!m)return null;return +m[1]*({"":1,k:1e3,m:1e6,b:1e9}[m[2]])};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const initials=n=>esc(String(n).trim().slice(0,10)||"?");
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* the gavel: the auction house's only mascot */
+function gavel(size,hit){size=size||90;return `<svg class="gavel ${hit?"hit":""}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><rect x="18" y="14" width="44" height="22" rx="3" transform="rotate(-35 40 25)"/><rect x="14" y="9" width="10" height="32" rx="2" transform="rotate(-35 40 25)"/><rect x="56" y="9" width="10" height="32" rx="2" transform="rotate(-35 40 25)"/><rect x="44" y="30" width="8" height="58" rx="3" transform="rotate(-35 48 59)"/><rect x="10" y="86" width="44" height="8" rx="2"/></g></svg>`}
+const QUIPS={5:["Sold! Did someone leak you the catalog?","Sold, to the bidder with frightening instincts."],4:["Sold. Close enough to make the room nervous.","Sold. The appraisers are taking notes on you."],3:["Sold. Not bad. Not good. Sold.","Sold. Respectable, in a wrong sort of way."],2:["Sold. The room is politely pretending you were close.","Sold. Generous ballpark, bidder."],1:["Sold. Somewhere an appraiser just fainted.","Sold. That bid was a brave choice."],0:["Sold. Security has been asked to keep an eye on you.","Sold. Let us never speak of your bid again."]};
+const pick=a=>a[Math.random()*a.length|0];
+function stars(g,p){const r=Math.max(g/p,p/g);return r<=1.1?5:r<=1.25?4:r<=1.5?3:r<=2?2:r<=4?1:0}
+const starStr=n=>"★".repeat(n)+"☆".repeat(5-n);
+
+/* ---------- routing ---------- */
+let view="home";
+$("home").addEventListener("click",()=>{leaveOnline();go("home")});
+function go(v){view=v;location.hash=v==="home"?"":v;render();window.scrollTo(0,0)}
+function render(){
+ $("hdr").textContent=view==="daily"?"Daily #"+dayNo():view==="party"?"Party":"";
+ if(view==="daily")renderDaily();else if(view==="party")renderParty();else renderHome()}
+
+/* ---------- home ---------- */
+function renderHome(){
+ const all=[...DAILY.flatMap(d=>d.items),...SHELVES.flatMap(s=>s.items)];
+ app.innerHTML=`<div class="home">
+  <div class="homemark"><span class="ptag big swing">$???</span></div>
+  <h2>Price Tag</h2>
+  <p class="lead">Guess what weird real things cost. Every price is real.</p>
+  <div class="modes">
+   <button class="mode" id="toDaily"><h3>Daily</h3><span class="d">5 items · guess each price · new every day</span><span class="arrow">→</span></button>
+   <button class="mode" id="toParty"><h3>Party</h3><span class="d">2 to 8 players · build a cart closest to the budget</span><span class="arrow">→</span></button>
+  </div>
+  <div class="how"><h2>How Party works</h2><ol>
+   <li>Everyone gets the same budget and the same 8 items, prices hidden.</li>
+   <li>Add items to your cart and guess each price. Your guessed total shows as you go.</li>
+   <li>You get one secret hint: the real price of one item. Share it or lie about it.</li>
+   <li>Prices are revealed. Closest to the budget without going over wins.</li></ol></div>
+  <details class="receipts"><summary>Sources for all ${all.length} prices</summary>
+   <div class="srcs">${all.map(i=>`<div><b>${esc(i.n)}</b> · ${money(i.p)} · ${esc(i.w)} · <a href="${i.u}" target="_blank" rel="noopener">${esc(i.s)}</a></div>`).join("")}</div>
+   <p class="note">Checked December 19, 2026.</p></details>
+ </div>`;
+ $("toDaily").addEventListener("click",()=>go("daily"));
+ $("toParty").addEventListener("click",()=>go("party"));
+}
+
+/* ---------- daily ---------- */
+function dayNo(){const s=new Date(2026,11,19),n=new Date();const a=Date.UTC(s.getFullYear(),s.getMonth(),s.getDate()),b=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());return Math.max(1,Math.round((b-a)/864e5)+1)}
+let D=null;
+const ROT=[2,0,1];
+function loadDaily(off){const n=dayNo()+(off||0);const key="pt-d2-"+n;D=store.get(key)||{n,key,set:ROT[(n-1)%ROT.length],i:0,g:[],shown:false,cur:1000};D.key=key}
+function saveDaily(){store.set(D.key,D)}
+const grade=s=>s>=4?"g":s>=2?"y":"b";
+function renderDaily(){
+ if(!D)loadDaily();
+ const set=DAILY[D.set];
+ if(D.i>=5)return renderReceipt(set);
+ const it=set.items[D.i];
+ const prog=set.items.map((x,k)=>{const done=k<D.i||(k===D.i&&D.shown);return `<i class="${done?grade(stars(D.g[k],x.p)):k===D.i?"on":""}"></i>`}).join("");
+ let bottom;
+ if(!D.shown){
+  const sv=Math.round(Math.log10(Math.max(1,D.cur))*100);
+  bottom=`<div class="guess"><div><span class="ptag big" id="gtag">${money(D.cur)}</span></div>
+   <div><input type="range" id="slide" min="0" max="800" step="1" value="${sv}" aria-label="Your price guess"><div class="scale"><span>$1</span><span>$100</span><span>$10K</span><span>$1M</span><span>$100M</span></div></div>
+   <div class="row" style="flex-wrap:nowrap"><input type="text" id="typed" inputmode="decimal" placeholder="Or type: 45k, 2.5m" aria-label="Type a price"><button class="go" id="lock" style="flex:none">Guess</button></div></div>`;
+ }else{
+  const g=D.g[D.i],st=stars(g,it.p),r=g/it.p;
+  const off=Math.abs(r-1)<0.005?"Exactly right!":r>1?(r>=2?`${r.toFixed(r>=10?0:1)}× too high`:`${Math.round((r-1)*100)}% too high`):(1/r>=2?`${(1/r).toFixed(1/r>=10?0:1)}× too low`:`${Math.round((1-r)*100)}% too low`);
+  bottom=`<div class="result">
+   <div class="tagpair"><div><div class="lab">Your guess</div><span class="ptag mid">${money(g)}</span></div><div><div class="lab">Real price</div><span class="ptag big acc swing">${money(it.p)}</span></div></div>
+   <div class="boxes" aria-label="${st} of 5">${[0,1,2,3,4].map(k=>`<i class="${k<st?"on":""}"></i>`).join("")}</div>
+   <div class="verdict">${off}</div>
+   ${it.f?`<p class="fact">${esc(it.f)}</p>`:""}
+   <div class="note">Source: <a href="${it.u}" target="_blank" rel="noopener">${esc(it.s)}</a></div>
+   <div><button class="go" id="next">${D.i<4?"Next":"See results"}</button></div></div>`;
+ }
+ app.innerHTML=`<div class="col"><div class="prog">${prog}</div>
+  <div class="itemcard hue" ${hue(it)}><div class="row" style="justify-content:space-between"><span class="kind">${esc(it.k)}</span><span class="kind">${D.i+1} of 5</span></div><h3>${esc(it.n)}</h3><p class="desc">${esc(it.d)}</p><span class="when">${esc(it.w)}</span></div>${bottom}</div>`;
+ if(!D.shown){
+  const s=$("slide"),t=$("typed");
+  s.addEventListener("input",()=>{D.cur=nice(Math.pow(10,s.value/100));$("gtag").textContent=money(D.cur);t.value=""});
+  t.addEventListener("input",()=>{const v=parseMoney(t.value);if(v&&v>0){D.cur=v;$("gtag").textContent=money(v);s.value=Math.round(Math.log10(Math.max(1,v))*100)}});
+  t.addEventListener("keydown",e=>{if(e.key==="Enter")$("lock").click()});
+  $("lock").addEventListener("click",()=>{D.g[D.i]=D.cur;D.shown=true;saveDaily();renderDaily()});
+ }else $("next").addEventListener("click",()=>{D.i++;D.shown=false;D.cur=1000;saveDaily();renderDaily();window.scrollTo(0,0)});
+}
+function renderReceipt(set){
+ let tot=0;const lines=set.items.map((it,k)=>{const g=D.g[k],s=stars(g,it.p);tot+=s;return {it,g,s}});
+ const sq=lines.map(l=>l.s>=4?"🟩":l.s>=2?"🟨":"⬜").join("");
+ const ar=lines.map(l=>l.s===5?"🎯":l.g>l.it.p?"⬆️":"⬇️").join("");
+ const share=`Price Tag #${D.n} ${tot}/25\n${sq}\n${ar}`;
+ const col={g:"var(--good)",y:"var(--mid)",b:"var(--bad)"};
+ app.innerHTML=`<div class="res"><div class="note">Daily #${D.n}</div><h2>Your score</h2><div class="score">${tot}<span class="sub" style="font-size:28px">/25</span></div>
+  <div class="share" id="shareTxt">${esc(share)}</div>
+  <div class="row" style="margin-top:16px;justify-content:center"><button class="go" id="copy">Share</button><button id="again">Play another day</button></div>
+  <div class="rlist">${lines.map(l=>`<div class="rline"><span class="dot" style="background:${col[grade(l.s)]}"></span><b>${esc(l.it.n)}</b><span>${l.s}/5</span><small>You ${money(l.g)} · real ${money(l.it.p)}</small></div>`).join("")}</div>
+  <p class="note" style="margin-top:14px">Green: within 25%. Yellow: within 2×. Arrows show if you guessed high or low.</p></div>`;
+ $("copy").addEventListener("click",()=>{navigator.clipboard?.writeText(share).then(()=>toast("Copied"),()=>toast("Select the text above to copy it."))||toast("Select the text above to copy it.")});
+ $("again").addEventListener("click",()=>{loadDaily((D.n-dayNo()+1)%ROT.length);renderDaily();window.scrollTo(0,0)});
+}
+
+/* ---------- party: shared game logic ---------- */
+function newGame(){return {ph:"lobby",s:0,t:SHOP_SECS,rev:0,peek:{},carts:{},names:{},pts:{},last:null,ep:Date.now()}}
+function assignPeeks(G,ids){const items=shuffle([...Array(8).keys()]);G.peek={};ids.forEach((id,k)=>G.peek[id]=items[k%8])}
+const revOrder=sh=>[...sh.items.keys()].sort((a,b)=>sh.items[a].p-sh.items[b].p);
+function score(G){const sh=SHELVES[G.s],B=sh.budget,res={};
+ for(const id of Object.keys(G.carts)){const tot=G.carts[id].reduce((t,i)=>t+sh.items[i].p,0);res[id]={tot,bust:tot>B,left:B-tot,gain:0,bull:false}}
+ const ok=Object.keys(res).filter(id=>!res[id].bust&&res[id].tot>0).sort((a,b)=>res[a].left-res[b].left);
+ let rank=0,prev=null;ok.forEach((id,k)=>{if(prev===null||res[id].left!==prev)rank=k;prev=res[id].left;res[id].gain=[3,2,1][rank]||0;if(res[id].left<=B*0.02){res[id].bull=true;res[id].gain+=2}});
+ for(const id in res)G.pts[id]=(G.pts[id]||0)+res[id].gain;
+ G.last=res}
+function cleanCart(c){return Array.isArray(c)?[...new Set(c.filter(i=>Number.isInteger(i)&&i>=0&&i<8))]:[]}
+
+/* views shared by online and one-laptop play */
+const HOWTO=`<ol class="howto"><li><b>Pick items</b> you think add up close to the budget.</li><li><b>Guess a price</b> for each one so you can see your total.</li><li><b>Prices are revealed.</b> Closest to the budget without going over wins.</li></ol>`;
+function guessTotal(cart,guess){return cart.reduce((t,i)=>t+(guess[i]||0),0)}
+function shopHTML(G,{cart,peek,others,timer,locked,lockLabel,guess}){
+ const sh=SHELVES[G.s];guess=guess||{};
+ const pk=peek!=null?`<div class="tip">Secret hint, only you can see it: <b>${esc(sh.items[peek].n)}</b> costs <b>${money(sh.items[peek].p)}</b>.</div>`:"";
+ return `<div class="bar"><div><div class="note">Round ${G.s+1} of 3 · ${esc(sh.name)}</div><div class="budget">Budget ${money(sh.budget)}</div><div class="sub" style="margin-top:6px">Pick items that add up close to ${money(sh.budget)} without going over.</div></div>${timer!=null?`<div class="timer ${timer<=10?"low":""}" id="timer" aria-live="off">${timer}</div>`:""}</div>
+ ${pk}
+ <div class="shelf">${sh.items.map((it,i)=>{const inC=cart.includes(i);const who=(others||[]).filter(o=>o.cart.includes(i));
+  return `<div class="prod hue ${inC?"in":""}" ${hue(it)}>${inC?'<span class="check">✓</span>':""}<span class="kind">${esc(it.k)}</span><h4>${esc(it.n)}</h4><p>${esc(it.d)} ${esc(it.w)}.</p>
+   <div class="foot"><span class="ptag sm ${i===peek?"acc":"ghost"}">${i===peek?money(it.p):"$???"}</span>${who.length?`<span class="who" title="Also picked by">${who.map(o=>`<span>${initials(o.name)}</span>`).join("")}</span>`:""}</div>
+   ${inC?`<label class="gl">Guess <input type="text" id="g${i}" data-g="${i}" inputmode="decimal" autocomplete="off" placeholder="$" value="${guess[i]?money(guess[i]):""}" ${locked||i===peek?"disabled":""}></label>`:""}
+   <button class="addbtn ${inC?"":"go"}" data-i="${i}" ${locked?"disabled":""}>${inC?"Remove":"Add"}</button></div>`}).join("")}</div>
+ <div class="cartbar"><div style="flex:1;min-width:220px"><div><b>Your guessed total: <span id="gt">${money(guessTotal(cart,guess))}</span></b> <span class="sub">of ${money(sh.budget)}</span> <span id="gwarn" class="bust"></span></div><div class="track" style="height:12px;margin-top:6px"><div class="fill" id="gbar" style="width:0"></div></div><div class="note" id="gmiss"></div></div><button class="go" id="lockBtn" ${locked?"disabled":""}>${locked?"Locked in":lockLabel||"Lock in"}</button></div>`}
+function bindShop(G,cart,guess,onToggle,onLock){
+ const B=SHELVES[G.s].budget;
+ const upd=()=>{const t=guessTotal(cart,guess);$("gt").textContent=money(t);const b=$("gbar");b.style.width=Math.min(100,t/B*100)+"%";b.classList.toggle("bust",t>B);$("gwarn").textContent=t>B?"over budget!":"";const miss=cart.filter(i=>!guess[i]).length;$("gmiss").textContent=cart.length?(miss?`${miss} item${miss>1?"s still need":" still needs"} a guess`:""):"Your cart is empty."};
+ app.querySelectorAll(".addbtn").forEach(b=>b.addEventListener("click",()=>onToggle(+b.dataset.i)));
+ app.querySelectorAll("[data-g]").forEach(inp=>inp.addEventListener("input",()=>{const v=parseMoney(inp.value);guess[+inp.dataset.g]=v&&v>0?v:0;upd()}));
+ $("lockBtn")?.addEventListener("click",onLock);upd()}
+function keepFocus(fn){const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;fn();if(id){const e=$(id);if(e&&e!==document.activeElement){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}}
+function revealHTML(G){
+ const sh=SHELVES[G.s],B=sh.budget,ord=revOrder(sh),shown=new Set(ord.slice(0,G.rev));
+ const ids=Object.keys(G.carts);const maxTot=Math.max(B*1.25,...ids.map(id=>G.carts[id].filter(i=>shown.has(i)).reduce((t,i)=>t+sh.items[i].p,0)));
+ const scale=v=>Math.min(100,v/maxTot*100);
+ return `<div class="bar"><div><div class="note">Round ${G.s+1} of 3 · revealing prices, cheapest first</div><div class="budget">Budget ${money(B)}</div></div><span class="timer">${G.rev}/8</span></div>
+ <div class="lanes">${ids.map(id=>{const run=G.carts[id].filter(i=>shown.has(i)).reduce((t,i)=>t+sh.items[i].p,0);const bust=run>B;
+  return `<div class="lane"><span>${esc(G.names[id]||"?")}</span><div class="track"><div class="fill ${bust?"bust":""}" style="width:${scale(run)}%"></div><div class="budgetline" style="left:calc(${scale(B)}% - 1px)"></div></div><span class="tot">${money(run)} ${bust?'<span class="bust">BUST</span>':""}</span></div>`}).join("")}
+  <span class="note">Red line = budget</span></div>
+ <div class="revlist">${ord.map((i,k)=>{const it=sh.items[i];const r=k<G.rev;const n=ids.filter(id=>G.carts[id].includes(i)).length;
+  return `<div class="rev hue" ${hue(it)}><span class="sw"></span><div><h4>${esc(it.n)}</h4><span class="note">in ${n} cart${n===1?"":"s"}</span></div><span class="ptag sm ${r?"acc":"ghost"} ${k===G.rev-1?"swing":""}">${r?money(it.p):"$???"}</span></div>`}).join("")}</div>`}
+function roundHTML(G,final){
+ const sh=SHELVES[G.s],L=G.last||{};const ids=Object.keys(G.names).sort((a,b)=>(G.pts[b]||0)-(G.pts[a]||0));
+ const roundIds=Object.keys(L).sort((a,b)=>(L[a].bust-L[b].bust)||(L[a].tot===0)-(L[b].tot===0)||L[a].left-L[b].left);
+ const allBust=roundIds.length&&roundIds.every(id=>L[id].bust||L[id].tot===0);
+ const top=ids[0];
+ return `${final?`<div class="center" style="margin:30px 0 10px"><div style="font-size:60px">🏆</div><h2 style="font-size:clamp(36px,6vw,52px)">${esc(G.names[top]||"Nobody")} wins!</h2></div>`:""}
+ <div class="grid2" style="margin-top:22px"><div><h2 style="font-size:24px;margin-bottom:12px">Round ${G.s+1}: ${esc(sh.name)}</h2>${allBust?`<p><b>Everyone went over the budget.</b></p>`:""}<div class="stand">${roundIds.map((id,k)=>{const r=L[id];return `<div class="st ${!r.bust&&k===0&&r.gain?"win":""}"><span class="n">${r.bust?"✗":k+1}</span><span><b>${esc(G.names[id]||"?")}</b> <span class="dots">${(G.carts[id]||[]).map(i=>`<i class="hue" ${hue(sh.items[i])} title="${esc(sh.items[i].n)}"></i>`).join("")}</span><br><span class="note">${G.gt&&G.gt[id]?"guessed "+money(G.gt[id])+" · real ":""}${money(r.tot)} · ${r.bust?"over by "+money(-r.left):r.tot===0?"empty cart":money(r.left)+" under"}${r.bull?" · bullseye!":""}</span></span><b>+${r.gain}</b></div>`}).join("")}</div>
+  <p class="note">Closest under budget: 3, 2, 1 points. Within 2% of the budget: +2. Over: 0.</p></div>
+ <div><h2 style="font-size:24px;margin-bottom:12px">Scores</h2><div class="stand">${ids.map((id,k)=>`<div class="st ${final&&k===0?"win":""}"><span class="n">${k+1}</span><b>${esc(G.names[id])}</b><b>${G.pts[id]||0}</b></div>`).join("")}</div></div></div>`}
+
+/* ---------- party: entry screen ---------- */
+let P={mode:null};
+function renderParty(){
+ if(P.mode==="online")return renderOnline();
+ if(P.mode==="local")return renderLocal();
+ const nm=store.get("pt-name")||"";
+ const online=!!window.FIREBASE_CONFIG;
+ app.innerHTML=`<div class="bar"><h2 style="font-size:36px">Party</h2></div><div class="grid2">
+ ${online?"":`<div class="panel" style="order:2;align-self:start"><h2>Online rooms</h2><p class="sub" style="margin-top:0">Coming soon: play on separate laptops with a join code. For now, play on one laptop.</p></div>`}
+ <div class="panel" ${online?"":"hidden"}><h2>Online</h2><p class="sub" style="margin-top:0">Everyone plays on their own laptop. The host gets a 4-letter code.</p>
+  <label for="nm"><b>Your name</b></label><input type="text" id="nm" maxlength="14" value="${esc(nm)}" placeholder="e.g. Sam" autocomplete="off" style="margin-top:6px">
+  <div class="row" style="margin-top:14px"><button class="go" id="host">Host a game</button></div>
+  <div class="row" style="margin-top:14px;flex-wrap:nowrap"><input type="text" id="code" maxlength="4" placeholder="CODE" style="max-width:130px;text-transform:uppercase" autocomplete="off" aria-label="Room code"><button id="join">Join</button></div>
+  <p class="note" id="netnote"></p></div>
+ <div class="panel"><h2>One laptop</h2><p class="sub" style="margin-top:0">Pass the laptop around to pick carts, then watch the reveal together.</p>
+  <div class="names" id="names"></div><div class="row" style="margin-top:14px"><button id="addp">Add player</button><button class="go" id="startLocal">Start</button></div></div></div>`;
+ const names=store.get("pt-names")||["",""];
+ const drawNames=()=>{$("names").innerHTML=names.map((n,k)=>`<input type="text" maxlength="14" data-k="${k}" value="${esc(n)}" placeholder="Player ${k+1}" aria-label="Player ${k+1} name">`).join("");
+  $("names").querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{names[+i.dataset.k]=i.value;store.set("pt-names",names)}))};
+ drawNames();
+ $("addp").addEventListener("click",()=>{if(names.length<8){names.push("");drawNames()}});
+ $("startLocal").addEventListener("click",()=>{const list=names.map((n,k)=>n.trim()||"Player "+(k+1));startLocal(list)});
+ const nameOk=()=>{const n=$("nm").value.trim();if(!n){toast("Type your name first.");$("nm").focus();return null}store.set("pt-name",n);return n};
+ $("host").addEventListener("click",()=>{const n=nameOk();if(n)startOnline(n,null)});
+ $("join").addEventListener("click",()=>{const n=nameOk();const c=$("code").value.trim().toUpperCase();if(!n)return;if(!/^[A-Z]{4}$/.test(c)){toast("Codes are 4 letters.");return}startOnline(n,c)});
+}
+
+/* ---------- one laptop ---------- */
+let L=null;
+function startLocal(list){const G=newGame();list.forEach((n,k)=>{G.names["p"+k]=n;G.pts["p"+k]=0});L={G,ids:Object.keys(G.names),turn:0,cart:[],guess:{},stage:"pass",timer:null};P.mode="local";newLocalShelf(0)}
+function newLocalShelf(s){const G=L.G;G.s=s;G.carts={};G.gt={};G.rev=0;G.last=null;G.ph="shop";assignPeeks(G,L.ids);L.turn=0;L.stage="pass";L.cart=[];renderLocal()}
+function renderLocal(){
+ const G=L.G,id=L.ids[L.turn];
+ if(G.ph==="shop"&&L.stage==="pass"){app.innerHTML=`<div class="pass"><div><h2>Pass to ${esc(G.names[id])}</h2><p class="sub" style="font-size:20px">Everyone else, look away.</p>${G.s===0&&L.turn===0?`<div class="panel" style="text-align:left;margin:10px auto 18px;max-width:460px"><b>How to play</b>${HOWTO}</div>`:""}<button class="go" id="ready">I'm ${esc(G.names[id])}. Show me the shelf.</button></div></div>`;
+  $("ready").addEventListener("click",()=>{L.stage="shop";renderLocal()});return}
+ if(G.ph==="shop"){const pk=G.peek[id];if(L.cart.includes(pk))L.guess[pk]=SHELVES[G.s].items[pk].p;app.innerHTML=shopHTML(G,{cart:L.cart,peek:pk,others:null,timer:null,locked:false,guess:L.guess,lockLabel:L.turn<L.ids.length-1?"Lock in and pass":"Lock in and reveal"});
+  bindShop(G,L.cart,L.guess,i=>{L.cart=L.cart.includes(i)?L.cart.filter(x=>x!==i):[...L.cart,i];renderLocal()},()=>{G.carts[id]=L.cart;G.gt=G.gt||{};G.gt[id]=guessTotal(L.cart,L.guess);L.cart=[];L.guess={};L.turn++;if(L.turn>=L.ids.length){G.ph="reveal";G.rev=0;runLocalReveal()}else{L.stage="pass";renderLocal()}window.scrollTo(0,0)});return}
+ if(G.ph==="reveal"){app.innerHTML=revealHTML(G);return}
+ const final=G.ph==="final";
+ app.innerHTML=roundHTML(G,final)+`<div class="row" style="margin-top:20px"><button class="go" id="nx">${final?"Play again":"Next round"}</button></div>`;
+ $("nx").addEventListener("click",()=>{if(final){const names=L.ids.map(i=>G.names[i]);startLocal(names)}else newLocalShelf(G.s+1)});
+}
+function runLocalReveal(){renderLocal();clearInterval(L.timer);L.timer=setInterval(()=>{const G=L.G;G.rev++;if(G.rev>8){clearInterval(L.timer);score(G);G.ph=G.s>=2?"final":"round"}renderLocal()},REV_MS)}
+
+/* ---------- live room (room capability, or same-browser test mode) ---------- */
+function fakeRoom(){const me=Math.random().toString(36).slice(2,10);
+ return {local:true,async join(name){const bc=new BroadcastChannel("pricetag-"+name),others=new Map(),hs=new Set();let mine={};
+  const list=()=>[{peer:me,presence:mine,isMe:true,sameTab:true,kind:"viewer"},...[...others.values()]];
+  const fire=()=>{const p=list();hs.forEach(h=>h({peers:p}))};
+  const send=()=>bc.postMessage({id:me,p:mine});
+  bc.onmessage=e=>{const m=e.data;if(!m||!m.id)return;if(m.bye)others.delete(m.id);else others.set(m.id,{peer:m.id,presence:m.p,isMe:false,sameTab:false,kind:"viewer",seen:Date.now()});fire()};
+  const iv=setInterval(()=>{send();const now=Date.now();let ch=false;for(const[k,v]of others)if(now-v.seen>5000){others.delete(k);ch=true}if(ch)fire()},1000);
+  return {presence(p){mine={...mine};for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}send();fire();return Promise.resolve()},peers:list,onPeers(h){hs.add(h);setTimeout(()=>h({peers:list()}),0);return()=>hs.delete(h)},connected:()=>true,leave(){clearInterval(iv);bc.postMessage({id:me,bye:1});bc.close();return Promise.resolve()}}}}}
+/* Live rooms: Firebase Realtime Database when config.js sets FIREBASE_CONFIG, otherwise same-browser test mode */
+function firebaseRoom(cfg){
+ const app=firebase.apps.length?firebase.app():firebase.initializeApp(cfg),db=firebase.database(app);
+ const me=Math.random().toString(36).slice(2,12);
+ return {local:false,async join(name){const ref=db.ref("rooms/"+name+"/peers"),mine$=ref.child(me);let mine={},list=[],hs=new Set();
+  mine$.onDisconnect().remove();
+  const cb=ref.on("value",snap=>{const v=snap.val()||{};list=Object.entries(v).map(([k,x])=>{let p={};try{p=JSON.parse(x.j)}catch(e){}return {peer:k,presence:p,isMe:k===me,sameTab:k===me,kind:"viewer"}});if(!list.some(p=>p.sameTab))list.unshift({peer:me,presence:mine,isMe:true,sameTab:true,kind:"viewer"});hs.forEach(h=>h({peers:list}))});
+  return {presence(p){mine={...mine};for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}return mine$.set({j:JSON.stringify(mine),t:firebase.database.ServerValue.TIMESTAMP})},
+   peers:()=>list,onPeers(h){hs.add(h);setTimeout(()=>h({peers:list}),0);return()=>hs.delete(h)},connected:()=>true,
+   leave(){ref.off("value",cb);return mine$.remove()}}}}}
+let roomP=null;
+function getRoom(){if(!roomP){const cfg=window.FIREBASE_CONFIG;roomP=Promise.resolve(cfg&&window.firebase?firebaseRoom(cfg):fakeRoom())}return roomP}
+let O=null;
+async function startOnline(name,code){
+ P.mode="online";const host=!code;code=code||Array.from({length:4},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.random()*24|0]).join("");
+ O={name,code,host,cart:[],guess:{},lock:false,G:host?newGame():null,me:null,lastShop:-1,ticker:null,room:null,sig:"",peers:[],deadline:0,nextAt:0,pub:""};
+ app.innerHTML=`<div class="pass"><div><h2>Connecting…</h2><p class="note">Connecting to room ${code}</p></div></div>`;
+ const R=await getRoom();let rm;
+ try{rm=await R.join("pt-"+code.toLowerCase())}catch(e){rm=await fakeRoom().join("pt-"+code.toLowerCase())}
+ if(!O||O.code!==code)return;
+ O.room=rm;O.local=!!R.local;
+ rm.onPeers(ch=>{if(!O)return;O.peers=ch.peers||rm.peers();const me=O.peers.find(p=>p.sameTab);if(me)O.me=me.peer;onRoom()});
+ pushMe();
+ if(host)O.ticker=setInterval(hostTick,400);
+ renderOnline();
+}
+function leaveOnline(){if(O){clearInterval(O.ticker);try{O.room?.leave()}catch(e){}O=null}if(L)clearInterval(L.timer);P.mode=null}
+function pushMe(){if(!O?.room)return;const p={code:O.code,name:O.name.slice(0,14),cart:O.cart,lock:O.lock,host:O.host,gt:O.lock?Math.round(guessTotal(O.cart,O.guess)):0};if(O.host)p.g=O.G;const s=JSON.stringify(p);if(s===O.pub)return;O.pub=s;O.room.presence(p).catch(()=>{})}
+const players=()=>(O?.peers||[]).filter(p=>p.kind!=="agent"&&p.presence&&p.presence.code===O.code&&typeof p.presence.name==="string");
+function hostPeer(){return players().find(p=>p.presence.host&&p.presence.g&&!p.sameTab)}
+function onRoom(){
+ if(!O.host){const h=hostPeer();if(h){const g=h.presence.g;if(g&&typeof g==="object")O.G=g}}
+ const G=O.G;
+ if(G&&G.ph==="shop"&&O.lastShop!==G.s+"-"+G.ep){O.lastShop=G.s+"-"+G.ep;O.cart=[];O.guess={};O.lock=false;pushMe()}
+ renderOnline()}
+function hostTick(){
+ if(!O||!O.host)return;const G=O.G,now=Date.now(),ps=players();
+ G.names={};ps.forEach(p=>G.names[p.peer]=p.presence.name.slice(0,14));
+ if(G.ph==="shop"){G.t=Math.max(0,Math.ceil((O.deadline-now)/1000));const all=ps.length&&ps.every(p=>p.presence.lock);
+  if(G.t<=0||all){G.carts={};G.gt={};ps.forEach(p=>{G.carts[p.peer]=cleanCart(p.presence.cart);G.gt[p.peer]=+p.presence.gt||0});G.ph="reveal";G.rev=0;O.nextAt=now+900}}
+ else if(G.ph==="reveal"&&now>=O.nextAt){G.rev++;O.nextAt=now+REV_MS;if(G.rev>8){score(G);G.ph=G.s>=2?"final":"round"}}
+ pushMe();onRoom()}
+function hostStart(s){const G=O.G;if(s===0){G.pts={};}G.s=s;G.ph="shop";G.ep=Date.now();G.rev=0;G.last=null;G.carts={};assignPeeks(G,players().map(p=>p.peer));O.deadline=Date.now()+SHOP_SECS*1000;G.t=SHOP_SECS;hostTick()}
+function renderOnline(){
+ if(!O)return;const G=O.G;
+ const tnode=$("timer");
+ if(!G||G.ph==="lobby"){
+  const ps=players();const sig="lobby|"+ps.map(p=>p.presence.name).join(",")+"|"+!!G;if(sig===O.sig)return;O.sig=sig;
+  app.innerHTML=`<div class="grid2"><div class="panel center"><div class="note">Room code</div><div class="code">${O.code}</div><p>Friends open this page, pick Party, and type the code.</p>${O.local?`<p class="note">Test mode: online rooms are not set up yet, so only other tabs in this same browser can join.</p>`:""}</div>
+  <div class="panel"><h2>Players (${ps.length})</h2><div class="players">${ps.map(p=>`<span>${esc(p.presence.name)}${p.sameTab?" (you)":""}${p.presence.host?" · host":""}</span>`).join("")}</div>
+  <div style="margin-top:14px"><b>How to play</b>${HOWTO}</div>${O.host?`<div class="row" style="margin-top:18px"><button class="go" id="start" ${ps.length<1?"disabled":""}>Start game</button></div><p class="note">3 rounds, ${SHOP_SECS} seconds each to pick a cart, then the reveal. About 5 minutes in all.</p>`:`<p class="note" style="margin-top:16px">${G?"Waiting for the host to start.":"Looking for the host of room "+O.code+"…"}</p>`}</div></div>`;
+  $("start")?.addEventListener("click",()=>hostStart(0));return}
+ if(G.ph==="shop"){
+  const others=players().filter(p=>!p.sameTab).map(p=>({name:p.presence.name,cart:cleanCart(p.presence.cart)}));
+  const sig="shop|"+G.s+"|"+G.ep+"|"+JSON.stringify(O.cart)+O.lock+JSON.stringify(others);
+  if(sig===O.sig){if(tnode){tnode.textContent=G.t;tnode.classList.toggle("low",G.t<=10)}return}O.sig=sig;
+  const y=window.scrollY;
+  const pk=G.peek?.[O.me];if(O.cart.includes(pk))O.guess[pk]=SHELVES[G.s].items[pk].p;
+  keepFocus(()=>{app.innerHTML=shopHTML(G,{cart:O.cart,peek:pk,others,timer:G.t,locked:O.lock,guess:O.guess});
+  bindShop(G,O.cart,O.guess,i=>{O.cart=O.cart.includes(i)?O.cart.filter(x=>x!==i):[...O.cart,i];pushMe();renderOnline()},()=>{O.lock=true;pushMe();renderOnline()})});
+  window.scrollTo(0,y);return}
+ if(G.ph==="reveal"){const sig="rev|"+G.s+"|"+G.rev;if(sig===O.sig)return;O.sig=sig;app.innerHTML=revealHTML(G);return}
+ const final=G.ph==="final";const sig="res|"+G.s+"|"+G.ph+"|"+JSON.stringify(G.pts);if(sig===O.sig)return;O.sig=sig;
+ app.innerHTML=roundHTML(G,final)+(O.host?`<div class="row" style="margin-top:20px"><button class="go" id="nx">${final?"Play again":"Next round"}</button></div>`:`<p class="note" style="margin-top:16px">Waiting for the host…</p>`);
+ $("nx")?.addEventListener("click",()=>hostStart(final?0:G.s+1));
+}
+
+/* ---------- boot ---------- */
+const fromHash=()=>{const h=location.hash.slice(1);return (h==="daily"||h==="party")?h:"home"};
+view=fromHash();render();
+addEventListener("hashchange",()=>{const v=fromHash();if(v!==view){if(v!=="party")leaveOnline();view=v;render()}});
+}
+</script>
+</body>
+</html>
